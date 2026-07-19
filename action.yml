@@ -1,0 +1,21 @@
+name: Get branch suffix
+description: 'Get the branch suffix to configure resource naming policy'
+
+inputs:
+  branch-name:
+    description: The name of the branch being deployed. This will determine resource naming strategy
+    required: true
+    type: string
+outputs:
+  branch-suffix:
+    value: ${{ steps.get-branch-suffix.outputs.branch-suffix }}
+
+runs:
+  using: "composite"
+  steps:
+  - id: get-branch-suffix
+    shell: bash
+    run: |
+      branchName="${{ inputs.branch-name }}"
+      branchSuffix="$([[ $branchName =~ ^(feature|bugfix)\/([A-Z]{3}-[0-9]{3})-.+$ ]] && echo -${BASH_REMATCH[2],,} || echo '')"
+      echo "branch-suffix=$branchSuffix" >> $GITHUB_OUTPUT
